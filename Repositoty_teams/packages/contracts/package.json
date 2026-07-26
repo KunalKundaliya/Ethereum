@@ -1,0 +1,14 @@
+{
+  "name": "@repo-teams/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test"
+  },
+  "devDependencies": {
+    "hardhat": "^2.22.0",
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "solidity-coverage": "^0.8.0"
+  }
+}

@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ethscope-web
+  labels:
+    app: ethscope-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ethscope-web
+  template:
+    metadata:
+      labels:
+        app: ethscope-web
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/your-org/ethscope:latest
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: ETHEREUM_RPC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ethscope-secrets
+                  key: ethereum-rpc-url
+                  optional: true
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethscope-web
+spec:
+  selector:
+    app: ethscope-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+  type: ClusterIP
